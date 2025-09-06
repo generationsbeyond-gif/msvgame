@@ -17,3 +17,9 @@ yarn-error.log*
 # OS junk
 .DS_Store
 Thumbs.db
+"node_modules/" 
+".next/" 
+"out/" 
+"npm-debug.log*" 
+"yarn.lock" 
+"package-lock.json" 

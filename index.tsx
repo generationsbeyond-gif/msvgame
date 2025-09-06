@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 type Archetype = "Assassin" | "Femme Fatale" | "Vigilante" | "Cultist";
-
 type Option = { label: string; type: Archetype };
 type Question = { question: string; options: Option[] };
 
@@ -100,7 +99,7 @@ const QUIZ: Question[] = [
   },
 ];
 
-const RESULT_META: Record<
+const META: Record<
   Archetype,
   { title: string; quote: string; image: string; body: string }
 > = {
@@ -135,7 +134,7 @@ const RESULT_META: Record<
 };
 
 export default function Home() {
-  const [step, setStep] = useState<number>(0);
+  const [step, setStep] = useState(0);
   const [score, setScore] = useState<Record<Archetype, number>>({
     Assassin: 0,
     "Femme Fatale": 0,
@@ -154,7 +153,7 @@ export default function Home() {
     return entries[0]?.[0] ?? "Assassin";
   }, [score]);
 
-  const meta = RESULT_META[result];
+  const meta = META[result];
 
   const answer = (type: Archetype) => {
     setScore((s) => ({ ...s, [type]: s[type] + 1 }));
@@ -169,150 +168,187 @@ export default function Home() {
   };
 
   const submitEmail = () => {
-    // TODO: Hook this to Mailchimp/ConvertKit/your API route.
+    // TODO: Hook to Mailchimp/ConvertKit/API route
     console.log("Captured email:", email);
     setSubmitted(true);
   };
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-3xl">
-        {/* Header / Title */}
-        <div className="mb-6 text-center">
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight">
-            WHICH MARKETING SUPERVILLAIN ARE YOU?
-          </h1>
-          <p className="mt-2 text-zinc-400">
-            Enter the lair. Face the questions. Claim your villainy.
-          </p>
-        </div>
+    <div className="relative min-h-screen">
+      {/* Background layer */}
+      <div className="pointer-events-none absolute inset-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/lair.jpg"
+          alt=""
+          className="h-full w-full object-cover opacity-[0.18]"
+        />
+        {/* Vignette + accent glow */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
+        <div className="absolute inset-0 [background:radial-gradient(60%_40%_at_50%_0%,rgba(255,0,0,0.08),transparent)]" />
+        {/* Scanlines */}
+        <div className="absolute inset-0 opacity-[0.06] [background-image:repeating-linear-gradient(transparent,transparent_2px,rgba(255,255,255,.15)_3px,transparent_4px)]" />
+      </div>
 
-        {/* Progress */}
-        {!isDone && (
-          <div className="mb-6">
-            <div className="flex justify-between text-sm text-zinc-400 mb-1">
-              <span>Question {step + 1} / {total}</span>
-              <span>{Math.round(((step) / total) * 100)}%</span>
-            </div>
-            <div className="h-2 bg-zinc-800 rounded">
-              <div
-                className="h-2 bg-red-600 rounded transition-all"
-                style={{ width: `${((step) / total) * 100}%` }}
-              />
-            </div>
+      {/* Foreground */}
+      <div className="relative z-10 min-h-screen flex items-center justify-center p-4 text-zinc-100 bg-black/30">
+        <div className="w-full max-w-3xl">
+          {/* Header */}
+          <div className="mb-6 text-center">
+            <motion.h1
+              className="font-head text-3xl md:text-5xl font-extrabold tracking-widest text-glow"
+              initial={{ opacity: 0, y: 8, letterSpacing: "0.15em" }}
+              animate={{ opacity: 1, y: 0, letterSpacing: "0.25em" }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+            >
+              WHICH MARKETING SUPERVILLAIN ARE YOU?
+            </motion.h1>
+            <motion.p
+              className="mt-2 text-zinc-400"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2, duration: 0.5 }}
+            >
+              Enter the lair. Face the questions. Claim your villainy.
+            </motion.p>
           </div>
-        )}
 
-        {/* Card */}
-        <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-5 md:p-8 shadow-xl">
-          <AnimatePresence mode="wait">
-            {!isDone ? (
-              <motion.div
-                key={step}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-              >
-                <h2 className="text-xl md:text-2xl font-bold mb-5">
-                  {QUIZ[step].question}
-                </h2>
-                <div className="grid gap-3">
-                  {QUIZ[step].options.map((opt, i) => (
-                    <button
-                      key={i}
-                      onClick={() => answer(opt.type)}
-                      className="text-left px-4 py-3 rounded-lg border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 transition focus:outline-none focus:ring-2 focus:ring-red-600"
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="result"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-              >
-                {/* Result */}
-                <div className="grid md:grid-cols-2 gap-6 items-start">
-                  <div>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={meta.image}
-                      alt={result}
-                      className="w-full rounded-xl border border-zinc-800"
-                    />
-                  </div>
-                  <div>
-                    <p className="text-sm uppercase tracking-widest text-red-500 font-semibold">
-                      Result
-                    </p>
-                    <h2 className="text-2xl md:text-3xl font-extrabold mt-1">
-                      {meta.title}
-                    </h2>
-                    <p className="mt-2 italic text-zinc-300">“{meta.quote}”</p>
-                    <p className="mt-4 text-zinc-200">{meta.body}</p>
+          {/* Progress */}
+          {!isDone && (
+            <div className="mb-6">
+              <div className="flex justify-between text-sm text-zinc-400 mb-1">
+                <span>
+                  Question {step + 1} / {total}
+                </span>
+                <span>{Math.round((step / total) * 100)}%</span>
+              </div>
+              <div className="h-2 bg-zinc-800 rounded">
+                <div
+                  className="h-2 bg-red-600 rounded transition-all"
+                  style={{ width: `${(step / total) * 100}%` }}
+                />
+              </div>
+            </div>
+          )}
 
-                    {/* Email capture */}
-                    {!submitted ? (
-                      <div className="mt-6">
-                        <label className="block text-sm text-zinc-400 mb-2">
-                          Want your MSV Starter Kit? Enter your email:
-                        </label>
-                        <div className="flex gap-2">
-                          <input
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="you@brand.com"
-                            className="flex-1 px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-red-600"
-                          />
-                          <button
-                            onClick={submitEmail}
-                            className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 transition font-semibold"
-                          >
-                            Send it
-                          </button>
-                        </div>
-                        <p className="text-xs text-zinc-500 mt-2">
-                          (We’ll send a downloadable kit tailored to your archetype.)
-                        </p>
-                      </div>
-                    ) : (
-                      <p className="mt-6 text-green-400 font-semibold">
-                        Welcome to the lair. Check your inbox…
-                      </p>
-                    )}
-
-                    <div className="mt-6 flex gap-2">
+          {/* Main card */}
+          <div className="card p-5 md:p-8">
+            <AnimatePresence mode="wait">
+              {!isDone ? (
+                <motion.div
+                  key={step}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <h2 className="text-xl md:text-2xl font-bold mb-5">
+                    {QUIZ[step].question}
+                  </h2>
+                  <div className="grid gap-3">
+                    {QUIZ[step].options.map((opt, i) => (
                       <button
-                        onClick={restart}
-                        className="px-4 py-2 rounded-lg border border-zinc-700 hover:bg-zinc-800 transition"
+                        key={i}
+                        onClick={() => answer(opt.type)}
+                        className="text-left px-4 py-3 rounded-lg border border-zinc-700 bg-zinc-800/70 hover:bg-zinc-700/80 transition
+                                   focus:outline-none focus:ring-2 focus:ring-red-600/60 will-change-transform hover:-translate-y-0.5"
                       >
-                        Retake Quiz
+                        {opt.label}
                       </button>
-                      <a
-                        href="https://vercel.com/new"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-4 py-2 rounded-lg bg-zinc-700 hover:bg-zinc-600 transition"
+                    ))}
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="result"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="grid md:grid-cols-2 gap-6 items-start">
+                    <div>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <motion.img
+                        src={meta.image}
+                        alt={result}
+                        className="w-full rounded-xl border border-zinc-800"
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.4 }}
+                      />
+                    </div>
+                    <div>
+                      <p className="text-sm uppercase tracking-widest text-red-500 font-semibold">
+                        Result
+                      </p>
+                      <motion.h2
+                        className="font-head text-2xl md:text-3xl font-extrabold mt-1 tracking-widest text-glow"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1, duration: 0.35 }}
                       >
-                        Deploy Your Lair
-                      </a>
+                        {meta.title}
+                      </motion.h2>
+                      <p className="mt-2 italic text-zinc-300">“{meta.quote}”</p>
+                      <p className="mt-4 text-zinc-200">{meta.body}</p>
+
+                      {!submitted ? (
+                        <div className="mt-6">
+                          <label className="block text-sm text-zinc-400 mb-2">
+                            Want your MSV Starter Kit? Enter your email:
+                          </label>
+                          <div className="flex gap-2">
+                            <input
+                              value={email}
+                              onChange={(e) => setEmail(e.target.value)}
+                              placeholder="you@brand.com"
+                              className="flex-1 px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-red-600"
+                            />
+                            <button
+                              onClick={submitEmail}
+                              className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 transition font-semibold"
+                            >
+                              Send it
+                            </button>
+                          </div>
+                          <p className="text-xs text-zinc-500 mt-2">
+                            (We’ll send a downloadable kit tailored to your archetype.)
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="mt-6 text-green-400 font-semibold">
+                          Welcome to the lair. Check your inbox…
+                        </p>
+                      )}
+
+                      <div className="mt-6 flex gap-2">
+                        <button
+                          onClick={restart}
+                          className="px-4 py-2 rounded-lg border border-zinc-700 hover:bg-zinc-800 transition"
+                        >
+                          Retake Quiz
+                        </button>
+                        <a
+                          href="https://vercel.com/new"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-4 py-2 rounded-lg bg-zinc-700 hover:bg-zinc-600 transition"
+                        >
+                          Deploy Your Lair
+                        </a>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
-        {/* Footer */}
-        <div className="text-center text-xs text-zinc-500 mt-6">
-          © {new Date().getFullYear()} Marketing For Supervillains — All villainy reserved.
+          {/* Footer */}
+          <div className="text-center text-xs text-zinc-500 mt-6">
+            © {new Date().getFullYear()} Marketing For Supervillains — All villainy reserved.
+          </div>
         </div>
       </div>
     </div>

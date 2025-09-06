@@ -2,10 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
+/* font vars set in _app.tsx via next/font */
+:root {
+  --font-head: ui-serif;
+  --font-body: ui-sans-serif;
+}
+
 html, body, #__next {
   height: 100%;
 }
 
 body {
-  @apply bg-black text-zinc-100;
+  @apply bg-black text-zinc-100 antialiased;
+  font-family: var(--font-body);
+}
+
+/* headline font helper */
+.font-head {
+  font-family: var(--font-head);
+}
+
+/* subtle glowing text */
+.text-glow {
+  text-shadow: 0 0 6px rgba(239, 68, 68, 0.6),
+               0 0 18px rgba(239, 68, 68, 0.3);
+}
+
+/* villain-glass card */
+.card {
+  @apply bg-zinc-900/70 border border-zinc-800 rounded-2xl shadow-xl backdrop-blur;
+}
+
+/* hud scanline effect (optional) */
+.scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 2px,
+    rgba(255,255,255,0.06) 3px,
+    transparent 4px
+  );
 }
