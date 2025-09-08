@@ -109,28 +109,91 @@ const META: Record<
     quote: "Anonymity is power. Precision is life.",
     image: "/images/assassin.jpg",
     body:
-      "You operate in the shadows. Your weapon is discipline. The world won’t know your name — only the wounds your work leaves behind.",
+      "We do not seek recognition. We seek mastery. We seek purpose.
+Anonymity is power. Precision is life. You, who move unseen, who strike with flawless intent, who dedicate every breath to the perfection of your craft because you were born for more. The world may call you a mystery, a shadow, a ghost of dread, but we know the truth: 
+You are discipline incarnate, a marketing weapon honed beyond mortal limits.
+
+Join the ranks of the unseen. Train in the ways of fellow supervillains, where precision is a weapon. The unworthy 
+will never know our names, only the cold whisper of their fate and the aftermath of our campaigns. 
+
+Step forward. But leave no trace.",
   },
   "Femme Fatale": {
     title: "YOU ARE: THE FEMME FATALE",
     quote: "Power isn’t crafted. It’s taken.",
     image: "/images/femme-fatale.jpg",
     body:
-      "You are the architect of allure. You bend perception and make the market obey. The spotlight isn’t vanity — it’s leverage.",
+      "You are the architect of allure, 
+the strategist of seduction, 
+the mind that bends reality to your design.
+
+You understand what they don’t, image is everything.  
+The right look, the perfect message, the moment that sears into memory forever.
+The world isn’t run by kings or corporations. 
+It’s run by perception. And you own it. 
+They call it manipulation — You call it mastery.
+You crave the spotlight, not for vanity, but for dominion.
+The high-profile campaigns, the viral moments, the shockwaves that shake the weak-minded to their core.
+You are a siren of influence and the world awaits your call.",
   },
   Vigilante: {
     title: "YOU ARE: THE VIGILANTE",
     quote: "Permission is for the obedient.",
     image: "/images/vigilante.jpg",
     body:
-      "You break patterns and burn beige to the ground. Your work is a public service announcement: ‘Conformity is cancelled.’",
+      "The city is a canvas. 
+The system is a lie. And you? 
+You are the artist of rebellion, 
+the voice they can’t silence. 
+
+Permission? 
+That’s for the obedient. 
+Regret? 
+Only for the timid. 
+You leave your mark, 
+and let the world catch up
+if it dares.
+
+
+
+If the streets whisper 
+your name, 
+if the establishment 
+curses your work, 
+if you believe that fortune 
+favors the bold,
+then you are already one of us.
+
+Pick up your marketing toolbox. 
+The night is waiting. ’",
   },
   Cultist: {
     title: "YOU ARE: THE CULTIST",
-    quote: "The Church of Marketing Ascension awaits.",
+    quote: "I used to chase conversions, then I became one.",
     image: "/images/cultist.jpg",
     body:
-      "You don’t build campaigns — you build believers. Your message becomes scripture. Your launches feel like conversions.",
+      "You are the architect of devotion, 
+the sculptor of allegiance, 
+the unseen hands that shape the masses.
+You possess the gift of persuasion, 
+the voice that bends wills, 
+your presence demands loyalty.
+
+The world fears what it cannot control, 
+and they whisper of your marketing ways 
+as mind control.
+You wield the power of influence 
+like never before. 
+
+You spread your gospel of dominion 
+and weave the words that bind the weak 
+to your cause, 
+Your propaganda will become the scripture 
+of a new world order.
+The unworthy will resist, 
+but they will kneel in time.
+join us, disciple of darkness.
+The Church Of Marketing Ascension awaits.",
   },
 };
 
@@ -168,21 +231,15 @@ export default function QuizPage() {
     setSubmitted(false);
   };
 
-const submitEmail = async () => {
-  try {
-    await fetch("/api/subscribe", {
-      method: "POST",
-      body: JSON.stringify({ email, result, score }),
-    });
+  const submitEmail = () => {
+    // Placeholder only; we'll wire a backend later.
+    if (!email || !email.includes("@")) return alert("Enter a valid email.");
     setSubmitted(true);
-  } catch (e) {
-    console.error(e);
-    alert("Something went wrong. Try again.");
-  }
-};
+  };
+
   return (
     <div className="relative min-h-screen text-zinc-100">
-      {/* Background layer (same as landing) */}
+      {/* Background (same as landing) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/lair.jpg"
@@ -198,10 +255,7 @@ const submitEmail = async () => {
         <div className="w-full max-w-3xl">
           {/* Top bar */}
           <div className="mb-6 flex items-center justify-between">
-            <Link
-              href="/"
-              className="text-sm text-zinc-400 hover:text-zinc-200 transition"
-            >
+            <Link href="/" className="text-sm text-zinc-400 hover:text-zinc-200 transition">
               ← Back to Lair
             </Link>
             {!isDone && (
